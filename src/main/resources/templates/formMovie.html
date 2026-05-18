@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- xmlns:th="http://www.w3.org/1999/xhtml"  sirve para integrar datos de Java en el HTML y seguridad-->
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css"
+    integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <title>Peliculas Srping</title>
+</head>
+
+<body>
+  <div th:insert="~{fragments/navbar :: navbar}"></div>
+
+  <!-- Barra de búsqueda -->
+  <div class="row mt-5">
+    <!--th:action="@{/search}" hace que el formulario se envíe a la ruta /search -->
+    <form th:action="@{/search}" class="search-bar col-12">
+      <input name="q" class="form-control w-25" placeholder="Search for movies...">
+      <button class="btn btn-secondary bu ml-2" type="submit">Search</button>
+    </form>
+  </div>
+
+  <!-- Formulario para agregar Peliculas -->
+
+  <!-- CONTAINER -->
+  <div class="container mt-4 mb-4">
+    <!-- Titulo dinámico-->
+    <h1 th:text="${movie.id != null} ? 'Edit movie' : 'New movie'">Nueva Pelicula</h1>
+
+    <!-- ROW -->
+    <div class="row">
+      <!--th:action="@{/movies/save}" hace que el formulario se envíe a la ruta /movies/save 
+        esta ruta es manejada por el controlador  y no se visualiza directamente-->
+      <form th:action="${movie.id != null} ? @{/movies/update} : @{/movies/save}" th:object="${movie}"
+        enctype="multipart/form-data" method="post" class="col-md-12">
+        <!-- Input oculto para el ID de la movie, que se utiliza para distinguir entre crear y editar -->
+        <input type="hidden" th:field="*{id}" />
+        <div class="form-group"><!-- Movie name-->
+          <label for="name">Name</label>
+          <input type="text" class="form-control" th:field="*{name}" id="name" placeholder="Movie name">
+          <div th:if="${#fields.hasErrors('name')}" class="text-danger">
+            <span th:errors="*{name}">Error</span>
+          </div>
+        </div>
+        <div class="form-group"><!--Movie description-->
+          <label for="description">Description</label>
+          <textarea class="form-control" th:field="*{description}" id="description" rows="3"
+            placeholder="Movie description"></textarea>
+          <div th:if="${#fields.hasErrors('description')}" class="text-danger">
+            <span th:errors="*{description}">Error</span>
+          </div>
+        </div>
+
+        <div class="form-group"><!--Movie img-->
+          <label for="img">Image</label>
+
+          <!-- Mostrar imagen existente si está disponible -->
+          <div th:if="${movie.img != null}">
+            <img th:src="@{/images/{imagen}(imagen=${movie.img})}" alt="Imagen de la película"
+              style="max-width: 200px;" />
+            <p th:text="${movie.img}"></p> <!-- Mostrar el nombre del archivo -->
+          </div>
+          <!-- Input para subir nueva imagen -->
+          <input type="file" id="img" name="imageFile"> <!-- Cambiado a "imageFile" -->
+
+          <!-- INPUT ANTERIOR, QUE ERA PARA SUBIR IMGGEN MEDIANTE UN LINK 
+          <input type="text" class="form-control" th:field="*{img}" id="img" placeholder="Movie image"> -->
+          <div th:if="${#fields.hasErrors('img')}" class="text-danger">
+            <span th:errors="*{img}">Error</span>
+          </div>
+        </div>
+
+        
+<!--Movie Genre-->
+<div class="form-group">
+  <label for="genre">Genre</label>
+  <select class="form-control" th:field="*{genre}" id="genre">
+    <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.name}"></option>
+  </select>
+  <div th:if="${#fields.hasErrors('genre')}" class="text-danger">
+    <span th:errors="*{genre}">Error</span>
+  </div>
+</div>
+
+        <div class="form-group"><!--Movie vendor-->
+          <label for="vendor">Vendor</label>
+          <select class="form-control" th:field="*{vendor}" id="vendor">
+            <option th:each="vendor : ${vendors}" th:value="${vendor.id}" th:text="${vendor.name}"></option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success" th:text="${movie.id != null} ? 'Update' : 'Save'">Save</button>
+        <button type="button" class="btn btn-secondary" onclick="window.history.back();">Cancelar</button>
+      </form>
+
+    </div> <!-- FIN ROW -->
+  </div> <!-- FIN CONTAINER -->
+
+
+
+
+
+
+  <!-- Optional JavaScript -->
+  <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+    integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js"
+    integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js"
+    integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>
